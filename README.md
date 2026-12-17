@@ -25,8 +25,8 @@ files/stock_fit_header.bin      stock FIT header template for mkfit.py
 files/stock_loader.bin          stock loader partition (GPT header + idbloader)
 files/stock_uboot.bin           stock u-boot FIT (U-Boot + ATF + OP-TEE + MCU)
 files/mk-emmc-img.py            MBR + root.ext4 -> eMMC flashing image
-package/luci-app-multiwifi/     Multi-SSID + PassWall2 routing app (installed by prepare.sh)
-package/luci-app-macsplit/      Per-MAC PassWall2 routing app (wired + wireless, installed by prepare.sh)
+package/luci-app-multiwifi/     Multi-SSID + PassWall2 routing app (source only, not installed)
+package/luci-app-macsplit/      Per-MAC PassWall2 routing app (source only, not installed)
 package/podkop/                 Podkop daemon + sing-box procd service (config-selected)
 package/luci-app-podkop/        Podkop LuCI app (config-selected)
 configs/config.seed             seed .config (target/device, BTF off, MMC)
@@ -94,8 +94,7 @@ independent jobs and uploaded as independent artifacts:
 `configs/config.podkop.seed` and `Device/jiyun_a10_podkop`:
 
 * removed: QModem, ShadowSocksR Plus+, OpenClash, eMMC health, Vlmcsd KMS,
-  vsftpd, multi-SSID routing (`luci-app-multiwifi`) and per-MAC routing
-  (`luci-app-macsplit`);
+  vsftpd;
 * kept: PassWall2 (nftables transparent proxy), ZeroTier, Disk Man, themes;
 * added: `podkop` + `luci-app-podkop` (and its sing-box/nft-tproxy/bind-dig
   runtime dependencies).

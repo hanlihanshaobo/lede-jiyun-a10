@@ -15,8 +15,8 @@
 #     usage: [JIYUN_PROFILE=main|podkop] ./scripts/prepare.sh <lede-dir>
 #
 # The default "main" profile installs every board package (OpenClash, QModem,
-# eMMC health, multi-SSID/multi-device overlays).  "podkop" drops those and
-# installs the Podkop feed instead; see configs/config.podkop.seed.
+# eMMC health).  "podkop" drops those and installs the Podkop feed instead;
+# see configs/config.podkop.seed.
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
@@ -561,60 +561,7 @@ say "add PassWall2 geo-data feed"
 )
 
 # ---------------------------------------------------------------------------
-# 10. luci-app-multiwifi as a rootfs overlay
-#
-# make defconfig did not pick this package up reliably when it was copied
-# into package/ (the CI assertion failed), so ship it the same way as the
-# other board files: put the pure Lua/shell files into the global files/
-# overlay. PassWall2 (the runtime dependency) is already selected above.
-# The source package remains in package/luci-app-multiwifi for standalone
-# builds, but the image does not depend on it being selected by Kconfig.
-#
-# Both this and luci-app-macsplit are main-profile only: the podkop variant
-# removes the "多 SSID 分流 / 多设备分流" pages together with their PassWall2
-# ACL consumers.
-# ---------------------------------------------------------------------------
-if [ "$PROFILE" = main ]; then
-say "install luci-app-multiwifi overlay"
-mkdir -p \
-	"$LEDE/files/usr/lib/lua/luci/controller" \
-	"$LEDE/files/usr/lib/lua/luci/model/cbi/multiwifi" \
-	"$LEDE/files/usr/libexec" \
-	"$LEDE/files/etc/config"
-install -m 0644 "$ROOT/package/luci-app-multiwifi/luasrc/controller/multiwifi.lua" \
-	"$LEDE/files/usr/lib/lua/luci/controller/multiwifi.lua"
-install -m 0644 "$ROOT/package/luci-app-multiwifi/luasrc/model/cbi/multiwifi/main.lua" \
-	"$LEDE/files/usr/lib/lua/luci/model/cbi/multiwifi/main.lua"
-install -m 0755 "$ROOT/package/luci-app-multiwifi/root/usr/libexec/multiwifi-apply" \
-	"$LEDE/files/usr/libexec/multiwifi-apply"
-install -m 0644 "$ROOT/package/luci-app-multiwifi/root/etc/config/multiwifi" \
-	"$LEDE/files/etc/config/multiwifi"
-
-# ---------------------------------------------------------------------------
-# 11. luci-app-macsplit as a rootfs overlay
-#
-# Same approach as multiwifi: the pure Lua/shell files go into the global
-# files/ overlay so the image does not depend on Kconfig selecting the package.
-# It only writes PassWall2 ACLs (mac: sources), no network/wireless changes.
-# ---------------------------------------------------------------------------
-say "install luci-app-macsplit overlay"
-mkdir -p \
-	"$LEDE/files/usr/lib/lua/luci/controller" \
-	"$LEDE/files/usr/lib/lua/luci/model/cbi/macsplit" \
-	"$LEDE/files/usr/libexec" \
-	"$LEDE/files/etc/config"
-install -m 0644 "$ROOT/package/luci-app-macsplit/luasrc/controller/macsplit.lua" \
-	"$LEDE/files/usr/lib/lua/luci/controller/macsplit.lua"
-install -m 0644 "$ROOT/package/luci-app-macsplit/luasrc/model/cbi/macsplit/main.lua" \
-	"$LEDE/files/usr/lib/lua/luci/model/cbi/macsplit/main.lua"
-install -m 0755 "$ROOT/package/luci-app-macsplit/root/usr/libexec/macsplit-apply" \
-	"$LEDE/files/usr/libexec/macsplit-apply"
-install -m 0644 "$ROOT/package/luci-app-macsplit/root/etc/config/macsplit" \
-	"$LEDE/files/etc/config/macsplit"
-fi
-
-# ---------------------------------------------------------------------------
-# 12. Vendored Podkop packages
+# 10. Vendored Podkop packages
 #
 # podkop and luci-app-podkop are vendored under package/ (same model as
 # luci-app-emmc-health), so they are always available to any .config; no

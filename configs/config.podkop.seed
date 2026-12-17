@@ -79,5 +79,5 @@ CONFIG_PACKAGE_curl=y
 # CONFIG_PACKAGE_luci-app-qmodem-next is not set
 # CONFIG_PACKAGE_qmodem is not set
 
-# luci-app-multiwifi / luci-app-macsplit are rootfs overlays installed by
-# prepare.sh; JIYUN_PROFILE=podkop skips them.
+# luci-app-multiwifi / luci-app-macsplit are kept as source-only packages and
+# are not installed into any image.

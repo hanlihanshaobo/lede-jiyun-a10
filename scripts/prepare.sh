@@ -251,17 +251,29 @@ install -m 0644 "$ROOT/kernel/patches/200-mt7916-led-mux.patch" \
 # patches-qualcommbe/ is only used for the qualcommbe variant.
 # ---------------------------------------------------------------------------
 if [ "${KVER%%.*}" -ge 7 ]; then
-	say "install cfg80211 7.3 compat patch"
+	say "check cfg80211 7.3 compat patches"
 	CFG_PATCH_DIR="$LEDE/package/kernel/mac80211/patches/subsys"
 	[ -d "$CFG_PATCH_DIR" ] || {
 		echo "ERROR: $CFG_PATCH_DIR not found (mac80211 layout changed)" >&2
 		exit 1
 	}
-	install -m 0644 "$ROOT/kernel/patches/121-cfg80211-kernel-7.3-compat.patch" \
-		"$CFG_PATCH_DIR/121-cfg80211-kernel-7.3-compat.patch"
+	CFG_PATCH_ROOT="$LEDE/package/kernel/mac80211/patches"
+	# Newer upstream mac80211 patches already cover these 7.3 API changes
+	# (e.g. 503 handles the typed namespace callback + <linux/hex.h>, and
+	# 397 replaces the trace strncpy).  Installing our copies on top conflicts.
+	if grep -rqF 'struct ns_common *wiphy_namespace' "$CFG_PATCH_ROOT"; then
+		say "mac80211 7.3 namespace/hex.h already handled upstream, skipping 121"
+	else
+		install -m 0644 "$ROOT/kernel/patches/121-cfg80211-kernel-7.3-compat.patch" \
+			"$CFG_PATCH_DIR/121-cfg80211-kernel-7.3-compat.patch"
+	fi
 	# 7.3 removed strncpy(); the switch_vif_chanctx trace still uses it.
-	install -m 0644 "$ROOT/kernel/patches/122-mac80211-trace-strscpy-pad.patch" \
-		"$CFG_PATCH_DIR/122-mac80211-trace-strscpy-pad.patch"
+	if grep -rqF 'strscpy_pad(local_vifs[i].vif.vif_name' "$CFG_PATCH_ROOT"; then
+		say "mac80211 trace strscpy_pad already handled upstream, skipping 122"
+	else
+		install -m 0644 "$ROOT/kernel/patches/122-mac80211-trace-strscpy-pad.patch" \
+			"$CFG_PATCH_DIR/122-mac80211-trace-strscpy-pad.patch"
+	fi
 fi
 
 # ---------------------------------------------------------------------------

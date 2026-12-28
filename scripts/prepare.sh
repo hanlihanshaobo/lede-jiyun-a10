@@ -602,4 +602,28 @@ if grep -q '^[[:space:]]*CONFLICTS:=.*luci-app-passwall2' "$LEDE/package/podkop/
 	exit 1
 fi
 
+# ---------------------------------------------------------------------------
+# 11. CUPS print server + LuCI app
+#
+# sirpdboy/luci-app-cupsd is the only maintained LuCI CUPS app (15 stars;
+# updated 2025-05 for OpenWrt 24.10) and carries the CUPS 2.3.3op2 daemon and
+# libcups in one feed.  Lean's packages feed ships an older standalone libcups
+# (2.2.12) with the same package name, which would collide with the feed's
+# libcups; drop it so cups resolves against the matching 2.3.3op2 libraries.
+# cups-filters/cups-client are defined in the same cups/Makefile; they are
+# selected in config.seed (not separate feed packages).
+# ---------------------------------------------------------------------------
+say "add CUPS feed"
+(
+	cd "$LEDE"
+	[ -f feeds.conf ] || cp feeds.conf.default feeds.conf
+	if ! grep -q '^src-git cupsd ' feeds.conf; then
+		echo 'src-git cupsd https://github.com/sirpdboy/luci-app-cupsd.git;main' >> feeds.conf
+	fi
+	./scripts/feeds update cupsd
+	./scripts/feeds install -p cupsd cups
+	./scripts/feeds install -p cupsd luci-app-cupsd
+	rm -rf "$LEDE/package/feeds/packages/libcups"
+)
+
 say "done"

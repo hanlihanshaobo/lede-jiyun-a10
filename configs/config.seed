@@ -53,3 +53,11 @@ CONFIG_PACKAGE_mmc-utils=y
 # (only v2ray-geodata is installed there, to avoid duplicate cores).
 CONFIG_PACKAGE_v2ray-geoip=y
 CONFIG_PACKAGE_v2ray-geosite=y
+
+# CUPS print server: sirpdboy/luci-app-cupsd (CUPS 2.3.3op2 + luci-app-cupsd).
+# prepare.sh adds the cupsd feed and removes Lean's older standalone libcups
+# (2.2.12) so the cups feed's matching libcups/libcupsimage/etc. are used.
+CONFIG_PACKAGE_luci-app-cupsd=y
+CONFIG_PACKAGE_cups=y
+CONFIG_PACKAGE_cups-filters=y
+CONFIG_PACKAGE_cups-client=y

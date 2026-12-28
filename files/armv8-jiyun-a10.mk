@@ -47,6 +47,7 @@ define Device/jiyun_a10
 	luci-app-emmc-health mmc-utils \
 	luci-app-qmodem-next \
 	luci-app-diskman \
+	luci-app-cupsd cups cups-filters cups-client \
 	resize2fs
 endef
 TARGET_DEVICES += jiyun_a10

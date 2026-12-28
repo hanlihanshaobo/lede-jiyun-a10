@@ -199,6 +199,10 @@ jobs:
             CONFIG_PACKAGE_luci-app-qmodem-next \
             CONFIG_PACKAGE_qmodem \
             CONFIG_PACKAGE_luci-app-diskman \
+            CONFIG_PACKAGE_luci-app-cupsd \
+            CONFIG_PACKAGE_cups \
+            CONFIG_PACKAGE_cups-filters \
+            CONFIG_PACKAGE_cups-client \
             CONFIG_PACKAGE_resize2fs; do
             grep -q "^${sym}=y$" .config \
               || { echo "ERROR: ${sym} not selected - check DEVICE_PACKAGES"; exit 1; }

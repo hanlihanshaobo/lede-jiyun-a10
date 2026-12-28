@@ -63,7 +63,18 @@ if $BB mount -o ro "$ROOT" /mnt 2>/dev/null; then
 			if [ -x /sbin/e2fsck ]; then
 				msg "e2fsck -p $ROOT"
 				/sbin/e2fsck -p "$ROOT" >>"$LOG" 2>&1
-				log "e2fsck -p rc=$?"
+				fsck_rc=$?
+				log "e2fsck -p rc=$fsck_rc"
+				# Preen (-p) refuses to fix some corruptions (e.g.
+				# unattached inodes) and exits with 4; without the
+				# full fix the kernel remounts the rootfs read-only
+				# (emergency_ro) a moment later.  Everything else
+				# here is in an initramfs, so a full repair is safe.
+				if [ "$fsck_rc" -ge 4 ]; then
+					msg "e2fsck -p could not fix errors (rc=$fsck_rc), running e2fsck -fy"
+					/sbin/e2fsck -fy "$ROOT" >>"$LOG" 2>&1
+					log "e2fsck -fy rc=$?"
+				fi
 			fi
 		fi
 		if $BB mount -o rw "$ROOT" /mnt 2>/dev/null; then

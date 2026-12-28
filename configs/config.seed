@@ -8,7 +8,10 @@ CONFIG_TARGET_rockchip=y
 CONFIG_TARGET_rockchip_armv8=y
 CONFIG_TARGET_rockchip_armv8_DEVICE_jiyun_a10=y
 CONFIG_TARGET_KERNEL_PARTSIZE=64
-CONFIG_TARGET_ROOTFS_PARTSIZE=256
+# 256 MiB was already ~223 MiB used before CUPS; with CUPS 2.3.3op2 the
+# make_ext4fs image no longer fit (failed 108 blocks short).  The eMMC p1
+# partition is still ~7 GB and the first-boot initramfs grows the ext4 to it.
+CONFIG_TARGET_ROOTFS_PARTSIZE=512
 CONFIG_TARGET_ROOTFS_EXT4FS=y
 CONFIG_TARGET_EXT4_JOURNAL=y
 # CONFIG_TARGET_ROOTFS_SQUASHFS is not set

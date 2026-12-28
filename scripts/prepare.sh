@@ -404,7 +404,7 @@ fi
 # The rockchip armv8 kernel config ships with BLK_DEV_INITRD disabled and the
 # generic config disables RD_GZIP.  U-Boot loads the FIT ramdisk and passes it
 # via /chosen/linux,initrd-start/end, but without these symbols the kernel
-# ignores it and mounts the 256 MB rootfs directly.  Enabling them lets /init
+# ignores it and mounts the rootfs image directly.  Enabling them lets /init
 # run e2fsck/resize2fs on the unmounted p1 before switch_root (see
 # scripts/initramfs-init).
 # ---------------------------------------------------------------------------

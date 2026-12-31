@@ -7,8 +7,7 @@ Layout (identical to the stock unit, so `root=/dev/mmcblk0p1` keeps working):
     LBA 2048     p1 = rootfs (ext4), 14596096 sectors / ~7 GB
     ...          rest of the partition left untouched
 
-Only the first root.ext4 bytes of p1 are written, which is all the rootfs
-occupies (CONFIG_TARGET_ROOTFS_PARTSIZE; 512 MiB in the main profile).
+Only the first 256 MB of p1 are written, which is all the rootfs occupies.
 
     usage: mk-emmc-img.py <root.ext4> <out.img>
 """

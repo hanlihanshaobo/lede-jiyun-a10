@@ -436,7 +436,7 @@ grep -E '^CONFIG_(BLK_DEV_INITRD|RD_GZIP)=y' "$RKCFG" || {
 # kernel-headers step down ~30 minutes into the build (#47-#52), and its DSA
 # tag ids were load bearing for target patch 0130.
 #
-# The 7.3 series imported in LEDE f61f09e is self-consistent (upstream
+# The 7.3 series imported in the pinned LEDE tree is self-consistent (upstream
 # replayed it with zero fuzz) and applies as shipped, so nothing is removed
 # here - dropping half of it would break the 795-0x mtk_ppe patches that
 # reference the MxL862xx tag ids. If a future pin breaks a generic patch, the

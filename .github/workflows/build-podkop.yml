@@ -21,7 +21,7 @@ on:
       lede_ref:
         description: "Upstream branch/tag/commit (branch or 40-char sha)"
         required: false
-        default: "f61f09e850959d490c1b43a7eb20eefd46224d4f"
+        default: "3ce767bad67e68b3cb3aa2f533212acceba614c9"
 
 concurrency:
   group: build-podkop-${{ github.ref }}
@@ -29,7 +29,7 @@ concurrency:
 
 env:
   LEDE_REPO: ${{ github.event.inputs.lede_repo || 'https://github.com/coolsnowwolf/lede' }}
-  LEDE_REF: ${{ github.event.inputs.lede_ref || 'f61f09e850959d490c1b43a7eb20eefd46224d4f' }}
+  LEDE_REF: ${{ github.event.inputs.lede_ref || '3ce767bad67e68b3cb3aa2f533212acceba614c9' }}
   CONFIG_SEED: configs/config.podkop.seed
 
 jobs:

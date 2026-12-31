@@ -11,7 +11,6 @@ below on top, so upstream updates are trivial.
 
 ```
 .github/workflows/build.yml     Cloud build: build -> pack-emmc / pack-spi -> artifacts
-.github/workflows/build-podkop.yml  Slim Podkop variant (separate config/workflow)
 scripts/prepare.sh              layer everything below onto a cloned LEDE tree
 scripts/mk-sysupgrade.sh        root.ext4 + kernel FIT -> in-system upgrade tar
 files/rk3568-jiyun-a10.dts      Device tree (DSA switch + PCIe + gmac)
@@ -59,9 +58,8 @@ the same tree.
 
 ## CI
 
-Both workflows are **manual-only**: push and schedule triggers are removed.
-Run *Actions → Build Jiyun A10 OpenWrt → Run workflow* (or *Build Jiyun A10
-Podkop*) when a build is needed.
+The workflow is **manual-only**: push and schedule triggers are removed.
+Run *Actions → Build Jiyun A10 OpenWrt → Run workflow* when a build is needed.
 
 The main `workflow_dispatch` takes a `packages` input (default `both`). Every
 build is downloaded from the Actions run page (*Summary* → *Artifacts*); this
@@ -90,65 +88,11 @@ independent jobs and uploaded as independent artifacts:
 
 ## Podkop variant
 
-`build-podkop.yml` builds a second, independent profile from
-`configs/config.podkop.seed` and `Device/jiyun_a10_podkop`:
-
-* removed: QModem, ShadowSocksR Plus+, OpenClash, eMMC health, Vlmcsd KMS,
-  vsftpd;
-* kept: PassWall2 (nftables transparent proxy), ZeroTier, Disk Man, themes;
-* added: `podkop` + `luci-app-podkop` (and its sing-box/nft-tproxy/bind-dig
-  runtime dependencies).
-
-The packages are vendored under `package/` (like `luci-app-emmc-health`), so
-any `.config` can select them; `config.podkop.seed` is just the config that
-does.  The LuCI app ships `en`, `ru` and `zh-cn` (简体中文); the seed selects
-`luci-i18n-podkop-zh-cn`, so after flashing choose *System → System → Language
-→ 简体中文* to switch the UI.
-
-Podkop requires the **service** form of sing-box (`/etc/init.d/sing-box`,
-`/etc/config/sing-box`, `/etc/sing-box/config.json`), not just the binary.
-Lean's `sing-box` package only installs `/usr/bin/sing-box` because PassWall2
-invokes it directly, so `package/podkop/` ships the official OpenWrt init
-script and UCI defaults; Podkop sets `enabled/user/conffile` and starts the
-service itself.
-
-Podkop's upstream Makefile declares a package conflict with
-`luci-app-passwall2`. This variant keeps PassWall2 installed and removes only
-that conflict word in `prepare.sh`; the two daemons both own nftables/dnsmasq
-state, so **run only one at a time**.
-
-Every run uploads a single `build-output-podkop` Actions artifact
-(*Actions → Build Jiyun A10 Podkop → run → Summary → Artifacts*). It contains:
-
-| File | Content |
-|------|---------|
-| `jiyun-a10-podkop-emmc.img` | MBR + root.ext4 (USB `wl 0`) |
-| `jiyun-a10-podkop-spi.img` | loader + u-boot + FIT (USB `wl 0`) |
-| `jiyun-a10-podkop-sysupgrade.tar` | in-system upgrade: eMMC rootfs **and** SPI `Kernel` FIT |
-
-The sysupgrade tar is an uncompressed tar with fwtool metadata appended:
-`sysupgrade-jiyun_a10/{CONTROL,kernel,root}`. `files/lib/upgrade/platform.sh`
-writes the FIT to SPI NOR `Kernel` first, then streams the ext4 onto
-`/dev/mmcblk0p1`, extracts the saved config onto the new rootfs, and leaves the
-first-boot initramfs to grow p1 to the full eMMC. The initramfs uses
-`resize2fs -f` because the freshly written rootfs has been mounted rw and the
-default resize2fs check refuses to grow it; the hook keeps a stage-2 log at
-eMMC LBA 1020 (`dd if=/dev/mmcblk0 bs=512 skip=1020 count=8 | strings`).
-
-The hook is only installed in the Podkop image. For the **first** upgrade from
-an older build that still has the generic `platform.sh`, copy the hook first;
-afterwards LuCI's *System → Backup / Flash Firmware* works directly:
-
-```sh
-ssh root@192.168.68.1 'cat > /tmp/platform.sh' < files/lib/upgrade/platform.sh
-ssh root@192.168.68.1 'cp /lib/upgrade/platform.sh /lib/upgrade/platform.sh.old;
-  cp /tmp/platform.sh /lib/upgrade/platform.sh'
-ssh root@192.168.68.1 'cat > /tmp/podkop-sysupgrade.tar' < jiyun-a10-podkop-sysupgrade.tar
-ssh root@192.168.68.1 'sysupgrade -v /tmp/podkop-sysupgrade.tar'
-```
-
-(Dropbear on OpenWrt has no sftp-server, so `scp` fails; pipe the files through
-`ssh ... 'cat > ...'`.)
+The dedicated `build-podkop.yml` workflow has been removed. The slim Podkop
+profile files (`configs/config.podkop.seed`, `Device/jiyun_a10_podkop`,
+`package/podkop`, `package/luci-app-podkop`) remain in the tree for local
+builds; `JIYUN_PROFILE=podkop ./scripts/prepare.sh lede` and the commands in
+[Local build](#local-build) still work.
 
 ## Flash packages
 
